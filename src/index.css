@@ -2043,6 +2043,18 @@ svg {
   display: none;
 }
 
+html.android-tv .player-video-wrap {
+  margin-top: 0;
+}
+
+html.android-tv .player-video {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+  object-fit: contain;
+  object-position: center center;
+}
+
 .player-page {
   min-height: 100vh;
   min-height: 100dvh;

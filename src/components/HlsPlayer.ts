@@ -244,6 +244,37 @@ export function createHlsPlayer(
   video.className = "player-video";
   container.replaceChildren(video);
 
+  const tvShell =
+    document.documentElement.classList.contains("android-tv") ||
+    navigator.userAgent.indexOf("101MoviesTV") !== -1;
+
+  const fitTvVideo = () => {
+    if (!tvShell) return;
+    const frameWidth = video.videoWidth;
+    const frameHeight = video.videoHeight;
+    const boxWidth = container.clientWidth;
+    const boxHeight = container.clientHeight;
+    if (!frameWidth || !frameHeight || boxWidth < 2 || boxHeight < 2) return;
+    const scale = Math.min(boxWidth / frameWidth, boxHeight / frameHeight);
+    const width = Math.max(1, Math.floor(frameWidth * scale));
+    const height = Math.max(1, Math.floor(frameHeight * scale));
+    video.style.width = `${width}px`;
+    video.style.height = `${height}px`;
+    video.style.marginTop = `${Math.max(0, Math.floor((boxHeight - height) / 2))}px`;
+  };
+  let fitObserver: ResizeObserver | null = null;
+  if (tvShell) {
+    video.addEventListener("loadedmetadata", fitTvVideo, { signal });
+    video.addEventListener("resize", fitTvVideo, { signal });
+    window.addEventListener("resize", fitTvVideo, { signal });
+    if (typeof ResizeObserver !== "undefined") {
+      fitObserver = new ResizeObserver(fitTvVideo);
+      fitObserver.observe(container);
+    }
+    document.addEventListener("fullscreenchange", fitTvVideo, { signal });
+    document.addEventListener("webkitfullscreenchange", fitTvVideo, { signal });
+  }
+
   let upscaler: VideoUpscalerController | null = null;
   let danmaku: DanmakuOverlayController | null = null;
   let controls: PlayerControlsController | null = null;
@@ -881,6 +912,8 @@ export function createHlsPlayer(
     destroy() {
       if (destroyed) return;
       destroyed = true;
+      fitObserver?.disconnect();
+      fitObserver = null;
       playbackGen++;
       isUpscaleMode = false;
       isContainerFullscreen = false;
