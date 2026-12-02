@@ -1,6 +1,6 @@
 # 101Movies
 
-Lightweight movie and TV browser with an HLS player built in Vanilla TypeScript and CSS, no UI frameworks. Works on phones, desktops, and older Smart TV browsers.
+Lightweight movie and TV browser with an HLS player built in Vanilla TypeScript and CSS, no UI frameworks. Works on phones, desktops, and older Smart TV browsers. A sideload Android TV shell for Xiaomi TV lives in `android-tv/`.
 
 ![101Movies Preview](docs/preview.png)
 
@@ -32,6 +32,28 @@ VOD_SITES_JSON='[{"id":"example","name":"Server 1","api":"https://example.com/ap
 ```bash
 npm run dev
 ```
+
+## Xiaomi TV
+
+`android-tv/` is an Android TV app (小米电视 uses Android) that opens this site full screen and maps the remote to the page's existing D-pad controls. It does not bundle the TMDB key or playback sources. The TV loads a server address, defaulting to `https://101movies.pages.dev/`.
+
+The signed sideload package is `android-tv/101Movies-xiaomi-tv.apk`. The keystore in `android-tv/keystore/` is only for installing this app on your own TV. It is not a store signing key.
+
+On the TV:
+
+1. Settings → Account & security (账号与安全), and allow installs from unknown sources (允许安装未知应用 / 外部来源).
+2. Copy the apk to a USB drive, open the TV's file manager (文件管理), and install it. It shows up under Apps (我的应用), not necessarily on the PatchWall home row.
+3. Or enable network debugging and run `adb connect <TV_IP>:5555` then `adb install -r android-tv/101Movies-xiaomi-tv.apk`.
+4. Long-press OK to change the server address. A computer on the same LAN is typically `http://192.168.x.x:3000`. During playback, Menu shows the back button, title, source list, and episode list.
+
+Rebuild after changing the shell:
+
+```bash
+cd android-tv
+./gradlew :app:assembleRelease
+```
+
+`ANDROID_SDK_ROOT` must point at an Android SDK with platform 34. The release apk is written to `app/build/outputs/apk/release/`.
 
 ## Disclaimer
 

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">101Movies</string>
+    <string name="error_offline">打不开 101Movies。请检查电视网络，或填写家里电脑上的服务器地址。</string>
+    <string name="error_ssl">这个地址的证书不被电视信任。</string>
+    <string name="error_webview">这台电视没有系统 WebView，无法打开页面。</string>
+    <string name="retry">重试</string>
+    <string name="open_settings">服务器地址</string>
+    <string name="proceed_ssl">仍然继续</string>
+    <string name="settings_title">服务器地址</string>
+    <string name="settings_help">使用线上版本时保持默认地址即可。家里电脑自建时填写局域网地址，例如 http://192.168.1.8:3000。自签名 https 可以在错误页选择仍然继续。</string>
+    <string name="settings_hint">https://example.com</string>
+    <string name="save">保存</string>
+    <string name="reset_default">恢复默认</string>
+    <string name="cancel">取消</string>
+    <string name="invalid_url">请输入 http:// 或 https:// 地址。</string>
+    <string name="menu_hint">长按确定键可以修改服务器地址。播放时按菜单键显示返回、线路和选集。</string>
+    <string name="version_label">版本 %1$s</string>
+</resources>
