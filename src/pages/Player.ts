@@ -2047,6 +2047,31 @@ export function mount(
 
     serverBarEl.replaceChildren(row);
 
+    const focusedNow = document.activeElement as HTMLElement | null;
+    const focusInsidePlayback = Boolean(
+      focusedNow &&
+        focusedNow !== document.body &&
+        (serverBarEl.contains(focusedNow) ||
+          actionsRightEl.contains(focusedNow) ||
+          focusedNow.classList.contains("back-btn") ||
+          focusedNow.closest(
+            ".pctrl-bar, .pctrl-center-play, .episodes-popover, .modal-backdrop"
+          ))
+    );
+    const tvShell =
+      document.documentElement.classList.contains("android-tv") ||
+      (typeof navigator !== "undefined" &&
+        navigator.userAgent.indexOf("101MoviesTV") !== -1);
+    if (
+      tvShell &&
+      !focusInsidePlayback &&
+      !document.querySelector(".player-video-wrap video")
+    ) {
+      serverBarEl.querySelector<HTMLElement>(".server-pill")?.focus({
+        preventScroll: true,
+      });
+    }
+
     if (prevFocusSourceId) {
       const target = serverBarEl.querySelector<HTMLElement>(
         `[data-source-id="${CSS.escape(prevFocusSourceId)}"]`

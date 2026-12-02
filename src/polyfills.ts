@@ -478,6 +478,13 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
     document.documentElement.classList.add("no-focus-visible");
   }
 
+  // The TV shell moves focus from script. That does not match :focus-visible,
+  // so use the :focus rings already written for older TV browsers.
+  if (navigator.userAgent.indexOf("101MoviesTV") !== -1) {
+    document.documentElement.classList.add("no-focus-visible");
+    document.documentElement.classList.add("android-tv");
+  }
+
   // 2. Polyfill URLSearchParams when absent (Chrome < 49) OR plain-object record constructor (Chrome < 61)
   if (typeof window.URLSearchParams !== "function") {
     class PolyfillURLSearchParams {

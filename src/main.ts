@@ -92,6 +92,30 @@ function isVisibleFocusable(el: HTMLElement): boolean {
   return true;
 }
 
+function pickInitialFocus(candidates: HTMLElement[]): HTMLElement | null {
+  // The player page hides the bottom nav, but the active tab link is still in
+  // the document. Prefer a visible playback control, then the first candidate.
+  const prefer = [
+    ".server-pill",
+    ".resume-pill",
+    ".episodes-trigger-btn",
+    ".episode-btn",
+    ".season-btn",
+    ".pctrl-play-btn",
+    ".pctrl-center-play",
+    ".back-btn",
+    ".bottom-nav-link.is-active",
+    ".media-card",
+  ];
+  for (let i = 0; i < prefer.length; i++) {
+    const nodes = document.querySelectorAll<HTMLElement>(prefer[i]);
+    for (let j = 0; j < nodes.length; j++) {
+      if (candidates.indexOf(nodes[j]) !== -1) return nodes[j];
+    }
+  }
+  return candidates[0] || null;
+}
+
 function getSpatialCandidates(): HTMLElement[] {
   // Scope focus traversal when a modal or episode popover overlay is active
   const scope: ParentNode =
@@ -230,11 +254,20 @@ function attachSpatialNavigation() {
       }
     }
 
-    // Do not hijack video shortcuts when focused inside active player or fullscreen
+    // Left/Right still seek while a video is focused. Up/Down and OK move to
+    // the playback buttons instead of being swallowed by the video element.
+    const onVideoSurface =
+      Boolean(
+        document.fullscreenElement ||
+          (document as any).webkitFullscreenElement ||
+          active instanceof HTMLVideoElement
+      );
     if (
-      document.fullscreenElement ||
-      (document as any).webkitFullscreenElement ||
-      active instanceof HTMLVideoElement
+      onVideoSurface &&
+      e.key !== "ArrowUp" &&
+      e.key !== "ArrowDown" &&
+      e.key !== "Select" &&
+      e.key !== "OK"
     ) {
       return;
     }
@@ -282,13 +315,9 @@ function attachSpatialNavigation() {
     const candidates = getSpatialCandidates();
     if (candidates.length === 0) return;
 
-    if (!active || active === document.body || !candidates.includes(active)) {
+    if (!active || active === document.body || candidates.indexOf(active) === -1) {
       e.preventDefault();
-      const initial =
-        document.querySelector<HTMLElement>(".bottom-nav-link.is-active") ||
-        document.querySelector<HTMLElement>(".media-card") ||
-        candidates[0];
-      initial?.focus({ preventScroll: true });
+      pickInitialFocus(candidates)?.focus({ preventScroll: true });
       return;
     }
 
