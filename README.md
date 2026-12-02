@@ -44,7 +44,7 @@ On the TV:
 1. Settings → Account & security (账号与安全), and allow installs from unknown sources (允许安装未知应用 / 外部来源).
 2. Copy the apk to a USB drive, open the TV's file manager (文件管理), and install it. It shows up under Apps (我的应用), not necessarily on the PatchWall home row.
 3. Or enable network debugging and run `adb connect <TV_IP>:5555` then `adb install -r android-tv/101Movies-xiaomi-tv.apk`.
-4. Long-press OK, or press Menu (菜单), to change the server address. A computer on the same LAN is typically `http://192.168.x.x:3000`.
+4. Long-press OK to change the server address. A computer on the same LAN is typically `http://192.168.x.x:3000`. During playback, Menu shows the back button, title, source list, and episode list.
 
 Rebuild after changing the shell:
 

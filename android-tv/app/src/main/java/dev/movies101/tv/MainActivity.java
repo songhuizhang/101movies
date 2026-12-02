@@ -52,6 +52,38 @@ public class MainActivity extends Activity {
             + "focusStyle.textContent='html.android-tv button:focus,html.android-tv a:focus,html.android-tv [tabindex=\"0\"]:focus{outline:3px solid #fff !important;outline-offset:3px !important;}';"
             + "(document.head||document.documentElement).appendChild(focusStyle);"
             + "}"
+            + "if(!document.getElementById('android-tv-chrome')){"
+            + "var chromeStyle=document.createElement('style');"
+            + "chromeStyle.id='android-tv-chrome';"
+            + "chromeStyle.textContent='.player-page.is-tv-chrome-hidden .back-btn-wrap,.player-page.is-tv-chrome-hidden .player-bottom-bar{display:none !important;}';"
+            + "(document.head||document.documentElement).appendChild(chromeStyle);"
+            + "}"
+            + "function tvPlaying(){return !!document.querySelector('.player-video-wrap video');}"
+            + "function tvApplyChrome(){"
+            + "var page=document.querySelector('.player-page');"
+            + "if(!page)return;"
+            + "if(!tvPlaying()){page.classList.remove('is-tv-chrome-hidden');return;}"
+            + "page.classList.toggle('is-tv-chrome-hidden',!window.__tvChromeOpen);"
+            + "}"
+            + "function tvSyncChrome(){"
+            + "if(typeof window.__moviesTvPageMenu==='function')return;"
+            + "var video=document.querySelector('.player-video-wrap video');"
+            + "var key=video?(video.currentSrc||video.src||'playing'):'';"
+            + "if(key!==window.__tvVideoKey){window.__tvVideoKey=key;window.__tvChromeOpen=false;}"
+            + "tvApplyChrome();"
+            + "}"
+            + "function tvHideChrome(){window.__tvChromeOpen=false;tvApplyChrome();var active=document.activeElement;if(active&&active.blur&&active!==document.body)active.blur();}"
+            + "function tvShowChrome(){"
+            + "window.__tvChromeOpen=true;tvApplyChrome();"
+            + "var btn=document.querySelector('.server-pill.is-selected,.server-pill,.episodes-trigger-btn,.back-btn');"
+            + "if(btn&&btn.focus)btn.focus();"
+            + "}"
+            + "window.__moviesTvMenu=function(){"
+            + "if(typeof window.__moviesTvPageMenu==='function')return !!window.__moviesTvPageMenu();"
+            + "if(!tvPlaying())return false;"
+            + "if(window.__tvChromeOpen)tvHideChrome();else tvShowChrome();"
+            + "return true;"
+            + "};"
             + "function tvVisible(el){"
             + "if(!el||el===document.body||el===document.documentElement||el.tagName==='VIDEO')return false;"
             + "var r=el.getBoundingClientRect();"
@@ -87,8 +119,9 @@ public class MainActivity extends Activity {
             + "next.focus();"
             + "},true);"
             + "tvRescue();"
+            + "tvSyncChrome();"
             + "if(window.MutationObserver&&document.body){"
-            + "new MutationObserver(function(){tvRescue();}).observe(document.body,{childList:true,subtree:true});"
+            + "new MutationObserver(function(){tvRescue();tvSyncChrome();}).observe(document.body,{childList:true,subtree:true});"
             + "}"
             + "function sync(){"
             + "var el=document.activeElement;"
@@ -110,6 +143,8 @@ public class MainActivity extends Activity {
             + "return window.dispatchEvent(ev)?'pass':'handled';"
             + "};"
             + "window.__moviesTvBack=function(){"
+            + "if(typeof window.__moviesTvPageBack==='function'&&window.__moviesTvPageBack())return 'handled';"
+            + "if(typeof window.__moviesTvPageMenu!=='function'&&window.__tvChromeOpen){tvHideChrome();return 'handled';}"
             + "function fire(key,code,keyCode){return window.__moviesTvKey(key,code,keyCode)==='pass';}"
             + "if(!fire('XF86Back','Escape',10009))return 'handled';"
             + "if(!fire('Escape','Escape',27))return 'handled';"
@@ -227,7 +262,7 @@ public class MainActivity extends Activity {
         }
         if (isMenu(code)) {
             if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
-                openSettings();
+                toggleChromeOrSettings();
             }
             return true;
         }
@@ -310,6 +345,23 @@ public class MainActivity extends Activity {
                         webView.goBack();
                     } else {
                         finish();
+                    }
+                }));
+    }
+
+    private void toggleChromeOrSettings() {
+        if (webView == null) {
+            openSettings();
+            return;
+        }
+        webView.evaluateJavascript(
+                "(function(){if(typeof window.__moviesTvMenu!=='function')return '0';return window.__moviesTvMenu()?'1':'0';})()",
+                result -> runOnUiThread(() -> {
+                    if (isFinishing()) {
+                        return;
+                    }
+                    if (result == null || !result.contains("\"1\"")) {
+                        openSettings();
                     }
                 }));
     }
@@ -498,7 +550,9 @@ public class MainActivity extends Activity {
     private static boolean isMenu(int code) {
         return code == KeyEvent.KEYCODE_MENU
                 || code == KeyEvent.KEYCODE_SETTINGS
-                || code == KeyEvent.KEYCODE_INFO;
+                || code == KeyEvent.KEYCODE_INFO
+                || code == KeyEvent.KEYCODE_TV_CONTENTS_MENU
+                || code == KeyEvent.KEYCODE_TV_MEDIA_CONTEXT_MENU;
     }
 
     private static boolean isCenter(int code) {

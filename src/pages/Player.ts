@@ -375,6 +375,7 @@ export function mount(
   let activeSeasonIndex = 0;
   let activeEpisodeIndex = 0;
   let isPlaying = false;
+  let playbackChromeOpen = false;
   let isEpisodePopoverOpen = false;
   let episodeSortDesc = false;
   let shouldScrollActiveEp = false;
@@ -877,8 +878,10 @@ export function mount(
         startPlaybackWithProgress(0, 0, 0, 0);
       } else {
         isPlaying = false;
+        playbackChromeOpen = false;
         activeServerIndex = null;
         isEpisodePopoverOpen = false;
+        syncPlaybackChrome();
         syncStage();
         renderBottomBar();
       }
@@ -1077,16 +1080,67 @@ export function mount(
     } catch {}
   }
 
+  function isTvShell(): boolean {
+    return (
+      document.documentElement.classList.contains("android-tv") ||
+      navigator.userAgent.indexOf("101MoviesTV") !== -1
+    );
+  }
+
+  function syncPlaybackChrome() {
+    const hide = isTvShell() && isPlaying && !playbackChromeOpen;
+    root.classList.toggle("is-tv-chrome-hidden", hide);
+  }
+
+  function closePlaybackChrome() {
+    playbackChromeOpen = false;
+    isEpisodePopoverOpen = false;
+    isManualPickerOpen = false;
+    syncPlaybackChrome();
+    renderActionsRight();
+    const active = document.activeElement;
+    if (active instanceof HTMLElement) active.blur();
+  }
+
+  function togglePlaybackChrome(): boolean {
+    if (!isTvShell() || !isPlaying) return false;
+    playbackChromeOpen = !playbackChromeOpen;
+    if (!playbackChromeOpen) {
+      isEpisodePopoverOpen = false;
+      isManualPickerOpen = false;
+    }
+    syncPlaybackChrome();
+    renderBottomBar();
+    if (playbackChromeOpen) {
+      const target =
+        serverBarEl.querySelector<HTMLElement>(".server-pill.is-selected") ||
+        serverBarEl.querySelector<HTMLElement>(".server-pill") ||
+        actionsRightEl.querySelector<HTMLElement>("button") ||
+        backBtn;
+      target?.focus({ preventScroll: true });
+    } else {
+      const active = document.activeElement;
+      if (active instanceof HTMLElement) active.blur();
+    }
+    return true;
+  }
+
   function handleBack() {
+    if (isPlaying && playbackChromeOpen) {
+      closePlaybackChrome();
+      return;
+    }
     flushCurrentPlayback();
     if (document.fullscreenElement) {
       document.exitFullscreen().catch(() => {});
     }
     if (isPlaying) {
       isPlaying = false;
+      playbackChromeOpen = false;
       activeServerIndex = null;
       isEpisodePopoverOpen = false;
       isManualPickerOpen = false;
+      syncPlaybackChrome();
       syncStage();
       renderBottomBar();
       return;
@@ -1147,6 +1201,8 @@ export function mount(
     initialSeekTime = seekTime;
     currentVideoTime = seekTime;
     isPlaying = true;
+    playbackChromeOpen = false;
+    syncPlaybackChrome();
 
     const manualPickMeta = targetServer.isManual
       ? {
@@ -2790,8 +2846,23 @@ export function mount(
   }
   restoreManualPickFromProgress();
 
+  const tvWindow = window as Window & {
+    __moviesTvPageMenu?: () => boolean;
+    __moviesTvPageBack?: () => boolean;
+  };
+  tvWindow.__moviesTvPageMenu = togglePlaybackChrome;
+  tvWindow.__moviesTvPageBack = () => {
+    if (!isPlaying || !playbackChromeOpen) return false;
+    closePlaybackChrome();
+    return true;
+  };
+
   return {
     destroy() {
+      if (tvWindow.__moviesTvPageMenu === togglePlaybackChrome) {
+        delete tvWindow.__moviesTvPageMenu;
+      }
+      delete tvWindow.__moviesTvPageBack;
       flushCurrentPlayback();
       abortDanmakuFetch();
       ac.abort();

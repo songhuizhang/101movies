@@ -2038,6 +2038,11 @@ svg {
    Player / Detail View
    ========================================================= */
 
+.player-page.is-tv-chrome-hidden .back-btn-wrap,
+.player-page.is-tv-chrome-hidden .player-bottom-bar {
+  display: none;
+}
+
 .player-page {
   min-height: 100vh;
   min-height: 100dvh;
