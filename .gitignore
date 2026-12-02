@@ -13,5 +13,10 @@ coverage/
 .agents/
 .tv-sim/
 AGENTS.md
+android-tv/.gradle/
+android-tv/local.properties
+android-tv/build/
+android-tv/app/build/
+android-tv/.idea/
 
 

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">101Movies</string>
+    <string name="error_offline">Can\'t open 101Movies. Check the TV\'s network, or set the address of the computer running it at home.</string>
+    <string name="error_ssl">This address uses a certificate the TV does not trust.</string>
+    <string name="error_webview">This TV has no system WebView, so the app can\'t open pages.</string>
+    <string name="retry">Retry</string>
+    <string name="open_settings">Server address</string>
+    <string name="proceed_ssl">Continue anyway</string>
+    <string name="settings_title">Server address</string>
+    <string name="settings_help">Leave the default to use the hosted site. For a computer at home, enter its LAN address, for example http://192.168.1.8:3000. Self-signed https can be continued from the error screen.</string>
+    <string name="settings_hint">https://example.com</string>
+    <string name="save">Save</string>
+    <string name="reset_default">Use default</string>
+    <string name="cancel">Cancel</string>
+    <string name="invalid_url">Enter an http:// or https:// address.</string>
+    <string name="menu_hint">Long-press OK, or press Menu, to change the server address.</string>
+    <string name="version_label">Version %1$s</string>
+</resources>
